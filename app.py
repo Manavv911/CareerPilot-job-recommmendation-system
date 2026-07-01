@@ -19,20 +19,20 @@ Routes:
     /admin/job/<id>/delete  Delete a job
 """
 
+from config import SECRET_KEY, TEMPLATES_DIR, STATIC_DIR
+import recommendation
+import models
 import os
 import secrets
 
 from flask import (
     Flask, render_template, request, redirect, url_for, flash, session, abort
 )
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import check_password_hash
 from dotenv import load_dotenv
 
 load_dotenv()
 
-import models
-import recommendation
-from config import SECRET_KEY, TEMPLATES_DIR, STATIC_DIR
 
 try:
     import fitz  # PyMuPDF
@@ -190,18 +190,19 @@ def profile():
         return redirect(url_for("dashboard"))
     return render_template("profile.html", user=user)
 
+
 @app.route("/upload_resume", methods=["POST"])
 @login_required
 def upload_resume():
     if "resume" not in request.files:
         flash("No file uploaded.", "danger")
         return redirect(url_for("profile"))
-    
+
     file = request.files["resume"]
     if file.filename == "":
         flash("No file selected.", "danger")
         return redirect(url_for("profile"))
-    
+
     if not file.filename.lower().endswith(".pdf"):
         flash("Only PDF resumes are supported right now.", "danger")
         return redirect(url_for("profile"))
@@ -216,24 +217,24 @@ def upload_resume():
         text = ""
         for page in pdf_document:
             text += page.get_text()
-            
+
         nlp = spacy.load("en_core_web_sm")
         doc = nlp(text)
-        
+
         skills = set()
         for chunk in doc.noun_chunks:
             if len(chunk.text) > 3 and len(chunk.text.split()) <= 2:
                 skills.add(chunk.text.title())
-        
+
         extracted_skills = ", ".join(list(skills)[:15])
-        
+
         models.update_user_profile(
             user["id"], extracted_skills, user["experience"], user["education"], user["location"], user["preferred_category"]
         )
         flash("Resume parsed! We've extracted your core skills.", "success")
-    except Exception as e:
-        flash(f"Error parsing resume: Please ensure dependencies are installed.", "danger")
-        
+    except Exception:
+        flash("Error parsing resume: Please ensure dependencies are installed.", "danger")
+
     return redirect(url_for("profile"))
 
 
@@ -326,6 +327,7 @@ def job_detail(job_id):
         already_applied=already_applied,
     )
 
+
 @app.route("/job/<int:job_id>/cover_letter", methods=["POST"])
 @login_required
 def generate_cover_letter(job_id):
@@ -333,7 +335,7 @@ def generate_cover_letter(job_id):
     job = models.get_job_by_id(job_id)
     if not job:
         abort(404)
-        
+
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         from flask import jsonify
@@ -342,7 +344,7 @@ def generate_cover_letter(job_id):
     if genai is None:
         from flask import jsonify
         return jsonify({"error": "Gemini support is not available in this environment."}), 500
-        
+
     try:
         from flask import jsonify
         client = genai.Client(api_key=api_key)
@@ -351,11 +353,11 @@ def generate_cover_letter(job_id):
         Job Title: {job['title']}
         Company: {job['company']}
         Job Description: {job['description']}
-        
+
         Candidate Name: {user['name']}
         Candidate Skills: {user['skills']}
         Candidate Experience: {user['experience']}
-        
+
         Do not include placeholder addresses. Just the main text of the letter.
         """
         response = client.models.generate_content(
@@ -410,6 +412,7 @@ def saved():
     saved_jobs = models.get_saved_jobs(user["id"])
     return render_template("saved.html", user=user, jobs=saved_jobs)
 
+
 @app.route("/notifications/read", methods=["POST"])
 @login_required
 def read_notifications():
@@ -420,6 +423,8 @@ def read_notifications():
 # ---------------------------------------------------------------------------
 # Admin routes
 # ---------------------------------------------------------------------------
+
+
 @app.route("/admin")
 @admin_required
 def admin_dashboard():
@@ -427,16 +432,16 @@ def admin_dashboard():
     jobs = models.get_all_jobs()
     # Count total applications across all jobs
     total_apps = sum(len(models.get_job_applicants(j["id"])) for j in jobs)
-    
+
     category_stats = models.get_jobs_by_category_stats()
     status_stats = models.get_applications_by_status_stats()
     candidate_skills = models.get_candidate_skills_stats()
     employer_skills = models.get_employer_skills_stats()
-    
+
     return render_template(
-        "admin/dashboard.html", 
-        user=user, 
-        jobs=jobs, 
+        "admin/dashboard.html",
+        user=user,
+        jobs=jobs,
         total_apps=total_apps,
         category_stats=category_stats,
         status_stats=status_stats,
@@ -460,20 +465,20 @@ def admin_new_job():
             flash("Title, company and description are required.", "danger")
         else:
             job_id = models.create_job(title, company, description, required_skills,
-                              location, category, salary)
-            
+                                       location, category, salary)
+
             # Smart Alerts
             job = models.get_job_by_id(job_id)
             users = models.get_all_users(include_admins=False)
             for u in users:
-                if u["skills"]: # only try matching if they have skills
+                if u["skills"]:  # only try matching if they have skills
                     recs = recommendation.recommend_jobs(u, [job], top_n=1)
                     if recs and recs[0]['match_percent'] >= 80:
                         models.create_notification(
-                            u['id'], 
+                            u['id'],
                             f"Smart Alert: {job['title']} at {job['company']} is a {recs[0]['match_percent']}% match for you!"
                         )
-                              
+
             flash("Job posted! Smart alerts sent to highly matched candidates.", "success")
             return redirect(url_for("admin_dashboard"))
     return render_template("admin/new_job.html", user=current_user())
