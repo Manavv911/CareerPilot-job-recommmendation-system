@@ -54,6 +54,22 @@
         </div>
     </div>
 
+    <!-- Skills Analytics Charts -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="theme-panel h-100">
+                <h6 class="fw-semibold mb-3">Top Candidate Skills</h6>
+                <canvas id="candidateSkillsChart"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="theme-panel h-100">
+                <h6 class="fw-semibold mb-3">Top Requested Skills (Employers)</h6>
+                <canvas id="employerSkillsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
     <h5 class="fw-semibold mb-3">All Jobs</h5>
 
     <div class="theme-panel" style="overflow-x:auto;">
@@ -95,6 +111,8 @@
     // Setup Chart.js with our backend analytics data
     const catStats = {{ category_stats | tojson }};
     const statusStats = {{ status_stats | tojson }};
+    const candidateSkillsStats = {{ candidate_skills | tojson }};
+    const employerSkillsStats = {{ employer_skills | tojson }};
 
     // Category Chart (Bar)
     new Chart(document.getElementById('categoryChart'), {
@@ -132,6 +150,54 @@
         options: {
             responsive: true,
             plugins: { legend: { position: 'right', labels: { color: '#e2e8f0' } } }
+        }
+    });
+
+    // Candidate Skills Chart (Horizontal Bar)
+    new Chart(document.getElementById('candidateSkillsChart'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(candidateSkillsStats),
+            datasets: [{
+                label: 'Candidate Count',
+                data: Object.values(candidateSkillsStats),
+                backgroundColor: 'rgba(16, 185, 129, 0.5)',
+                borderColor: 'rgba(16, 185, 129, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            scales: {
+                x: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#e2e8f0' } },
+                y: { grid: { display: false }, ticks: { color: '#e2e8f0' } }
+            },
+            plugins: { legend: { labels: { color: '#e2e8f0' } } }
+        }
+    });
+
+    // Employer Skills Chart (Horizontal Bar)
+    new Chart(document.getElementById('employerSkillsChart'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(employerSkillsStats),
+            datasets: [{
+                label: 'Job Count',
+                data: Object.values(employerSkillsStats),
+                backgroundColor: 'rgba(59, 130, 246, 0.5)',
+                borderColor: 'rgba(59, 130, 246, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            scales: {
+                x: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#e2e8f0' } },
+                y: { grid: { display: false }, ticks: { color: '#e2e8f0' } }
+            },
+            plugins: { legend: { labels: { color: '#e2e8f0' } } }
         }
     });
 </script>

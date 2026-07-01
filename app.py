@@ -427,6 +427,8 @@ def admin_dashboard():
     
     category_stats = models.get_jobs_by_category_stats()
     status_stats = models.get_applications_by_status_stats()
+    candidate_skills = models.get_candidate_skills_stats()
+    employer_skills = models.get_employer_skills_stats()
     
     return render_template(
         "admin/dashboard.html", 
@@ -434,7 +436,9 @@ def admin_dashboard():
         jobs=jobs, 
         total_apps=total_apps,
         category_stats=category_stats,
-        status_stats=status_stats
+        status_stats=status_stats,
+        candidate_skills=candidate_skills,
+        employer_skills=employer_skills
     )
 
 

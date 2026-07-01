@@ -387,3 +387,37 @@ def get_applications_by_status_stats():
     ).fetchall()
     conn.close()
     return {row['status']: row['count'] for row in rows}
+
+def get_candidate_skills_stats():
+    """Returns the top 10 most popular skills among candidates."""
+    conn = get_db()
+    rows = conn.execute("SELECT skills FROM users WHERE is_admin = 0 AND skills != ''").fetchall()
+    conn.close()
+    
+    skill_counts = {}
+    for row in rows:
+        if row['skills']:
+            for skill in row['skills'].split(','):
+                s = skill.strip().title()
+                if s:
+                    skill_counts[s] = skill_counts.get(s, 0) + 1
+                    
+    sorted_skills = sorted(skill_counts.items(), key=lambda x: x[1], reverse=True)[:10]
+    return {k: v for k, v in sorted_skills}
+
+def get_employer_skills_stats():
+    """Returns the top 10 most requested skills by employers."""
+    conn = get_db()
+    rows = conn.execute("SELECT required_skills FROM jobs WHERE required_skills != ''").fetchall()
+    conn.close()
+    
+    skill_counts = {}
+    for row in rows:
+        if row['required_skills']:
+            for skill in row['required_skills'].split(','):
+                s = skill.strip().title()
+                if s:
+                    skill_counts[s] = skill_counts.get(s, 0) + 1
+                    
+    sorted_skills = sorted(skill_counts.items(), key=lambda x: x[1], reverse=True)[:10]
+    return {k: v for k, v in sorted_skills}
