@@ -1,0 +1,27 @@
+Failed checking if argv[0] is an import path entry
+Traceback (most recent call last):
+  File "<frozen zipimport>", line 92, in __init__
+KeyError: '/mnt/local/job-recommendation-system/app.py'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen zipimport>", line 374, in _read_directory
+zipimport.ZipImportError: not a Zip file: '/mnt/local/job-recommendation-system/app.py'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen zipimport>", line 94, in __init__
+  File "<frozen zipimport>", line 341, in _read_directory
+OSError: [Errno 5] Input/output error
+Traceback (most recent call last):
+  File "/mnt/local/job-recommendation-system/app.py", line 30, in <module>
+    import models
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+OSError: [Errno 5] Input/output error

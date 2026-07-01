@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Login – CareerPilot{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-pattern" aria-hidden="true"></div>
+    <div class="auth-card">
+        <div class="theme-panel">
+            <div class="text-center mb-4">
+                <h2>Sign in</h2>
+                <p class="subtitle">Welcome back to CareerPilot</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('login') }}" id="loginForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="mb-3">
+                    <label for="email" class="form-label-custom">Email Address</label>
+                    <input type="email" name="email" id="email" class="form-control form-control-dark" placeholder="you@example.com" required>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label-custom">Password</label>
+                    <input type="password" name="password" id="password" class="form-control form-control-dark" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-secondary-action w-100 py-2 mb-3">Sign In</button>
+            </form>
+
+            <p class="text-center text-secondary-custom" style="font-size:.85rem;">
+                Don't have an account? <a href="{{ url_for('register') }}">Create one</a>
+            </p>
+
+            <hr style="border-color:var(--border);margin:1.25rem 0;">
+            <div style="font-size:.78rem;color:var(--text-muted);text-align:center;">
+                <p class="mb-1"><strong>Demo Credentials</strong></p>
+                <p class="mb-0">Admin: admin@jobportal.com / admin123</p>
+                <p>User: demo@jobportal.com / demo123</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

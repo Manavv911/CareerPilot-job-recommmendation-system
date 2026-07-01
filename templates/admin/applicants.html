@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Applicants for {{ job.title }} – Admin{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-glass btn-sm mb-4">
+        <i class="bi bi-arrow-left me-1"></i> Back to Admin
+    </a>
+
+    <div class="mb-4">
+        <h2 class="section-title">Applicants for {{ job.title }}</h2>
+        <p class="section-subtitle">{{ job.company }} · {{ job.location }}</p>
+    </div>
+
+    {% if applicants %}
+    <div class="theme-panel" style="overflow-x:auto;">
+        <table class="table-dark-custom">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Skills</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                    <th>Update</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in applicants %}
+                <tr>
+                    <td><strong>{{ a.name }}</strong></td>
+                    <td class="text-secondary-custom">{{ a.email }}</td>
+                    <td>
+                        {% if a.skills %}
+                        <div class="skills-list">
+                            {% for s in a.skills.split(',')[:3] %}
+                            <span class="skill-tag">{{ s.strip() }}</span>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <span class="text-muted-custom">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-muted-custom">{{ a.applied_date }}</td>
+                    <td>
+                        {% set status_lower = a.status|lower %}
+                        <span class="badge-status badge-{{ status_lower }}">{{ a.status }}</span>
+                    </td>
+                    <td>
+                        <form action="{{ url_for('admin_update_status', app_id=a.application_id) }}" method="POST" class="d-flex gap-2">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <select name="status" class="form-select form-select-dark" style="width:auto;font-size:.8rem;padding:.35rem .5rem;">
+                                {% for s in ['Applied', 'Reviewing', 'Shortlisted', 'Rejected', 'Hired'] %}
+                                <option value="{{ s }}" {% if a.status == s %}selected{% endif %}>{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-secondary-action btn-sm px-3">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="theme-panel text-center py-4">
+        <h6>No applicants yet</h6>
+        <p class="text-secondary-custom" style="font-size:.88rem;">No one has applied to this job yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

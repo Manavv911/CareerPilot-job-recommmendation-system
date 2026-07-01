@@ -1,0 +1,281 @@
+/* 
+   Gothic Literature Theme
+   Dark Academia, Moody, Elegant, Victorian Aesthetic
+   Parchment, Blood Crimson, Tarnished Gold
+*/
+
+:root {
+  /* Gothic Palette */
+  --bg-dark: #0f0f11;
+  --bg-panel: rgba(22, 22, 25, 0.85);
+  --crimson: #7a1515;
+  --crimson-glow: #9e1b1b;
+  --gold: #b39b5d;
+  --gold-glow: #d4ba73;
+  --parchment: #e8dcc7;
+  --text-main: #d3cbb8;
+  --text-muted: #8c8577;
+  --border-ornate: #3a332a;
+  
+  /* Font Families */
+  --font-heading: 'Cormorant Garamond', serif;
+  --font-body: 'Playfair Display', serif;
+}
+
+body {
+  background-color: var(--bg-dark);
+  /* Subtle vignette, texture, and a modern tech grid */
+  background-image: 
+    radial-gradient(circle at center, transparent 0%, rgba(5, 5, 5, 0.9) 100%),
+    linear-gradient(rgba(179, 155, 93, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(179, 155, 93, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+  background-position: center center, center center, center center;
+  color: var(--text-main);
+  font-family: var(--font-body);
+  position: relative;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Remove old waves completely */
+body::before, body::after, html::before, html::after {
+  display: none !important;
+}
+
+/* Tech Scanline Overlay */
+body::after {
+  content: "";
+  display: block !important;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(179, 155, 93, 0.05) 50%, rgba(179, 155, 93, 0.05));
+  background-size: 100% 4px;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* Typography - Elegant & Dramatic */
+h1, h2, h3, h4, h5, h6, .stat-number {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--parchment);
+  letter-spacing: 1px;
+}
+
+.badge {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-style: italic;
+  letter-spacing: 1px;
+  background: transparent !important;
+  color: var(--gold) !important;
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  padding: 0.3em 0.6em;
+  display: inline-block;
+}
+
+/* Navbar - Moody and Classic */
+.navbar-custom {
+  background: rgba(12, 12, 14, 0.95) !important;
+  border-bottom: 1px solid var(--border-ornate);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+}
+
+.navbar-brand {
+  font-family: var(--font-heading);
+  color: var(--parchment) !important;
+  font-weight: 700;
+  font-size: 1.8rem;
+  letter-spacing: 2px;
+  position: relative;
+}
+
+.nav-link {
+  color: var(--text-muted) !important;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  transition: all 0.3s ease;
+}
+
+.nav-link:hover {
+  color: var(--gold) !important;
+  text-shadow: 0 0 10px rgba(179, 155, 93, 0.4);
+}
+
+/* Elegant Panels & Cards */
+.hero-enhanced {
+  background: transparent !important;
+}
+
+.hero-panel,
+.theme-panel,
+.feature-card,
+.feature-panel,
+.cta-panel {
+  background: linear-gradient(to bottom right, var(--bg-panel), rgba(15, 15, 17, 0.7)) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-ornate) !important;
+  color: var(--text-main);
+  transition: all 0.4s ease;
+  position: relative;
+  border-radius: 4px !important;
+  padding: 2rem !important;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+}
+
+/* Ornate inner border effect */
+.theme-panel::before, .feature-card::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  border: 1px solid rgba(179, 155, 93, 0.15);
+  pointer-events: none;
+}
+
+.feature-card:hover,
+.theme-panel:hover {
+  border-color: rgba(179, 155, 93, 0.4) !important;
+  transform: translateY(-4px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9);
+}
+
+/* Cyber-Gothic Glitch Text */
+.text-glitch {
+  color: var(--parchment);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-shadow: 2px 0 0 rgba(179, 155, 93, 0.4), -2px 0 0 rgba(122, 21, 21, 0.4);
+  animation: cyberGothicGlitch 3s infinite alternate;
+  position: relative;
+}
+
+@keyframes cyberGothicGlitch {
+  0% { text-shadow: 2px 0 0 rgba(179, 155, 93, 0.4), -2px 0 0 rgba(122, 21, 21, 0.4); transform: translate(0); }
+  10% { text-shadow: -2px 0 0 rgba(179, 155, 93, 0.6), 2px 0 0 rgba(122, 21, 21, 0.6); transform: translate(-1px, 1px); }
+  20% { text-shadow: 2px 0 0 rgba(179, 155, 93, 0.4), -2px 0 0 rgba(122, 21, 21, 0.4); transform: translate(1px, -1px); }
+  30% { text-shadow: 0 0 10px rgba(179, 155, 93, 0.8), 0 0 5px rgba(122, 21, 21, 0.5); transform: translate(0); opacity: 0.9; }
+  35% { opacity: 1; }
+  100% { text-shadow: 2px 0 0 rgba(179, 155, 93, 0.4), -2px 0 0 rgba(122, 21, 21, 0.4); transform: translate(0); }
+}
+
+/* Gothic Buttons */
+.btn-primary-action,
+.btn-secondary-action,
+.btn-outline-action,
+.btn-transparent-action {
+  background: transparent !important;
+  color: var(--parchment) !important;
+  border: 1px solid var(--gold) !important;
+  border-radius: 2px;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  transition: all 0.4s ease;
+  padding: 0.6rem 2rem;
+  display: inline-block;
+  box-shadow: inset 0 0 0 rgba(179, 155, 93, 0);
+}
+
+.btn-primary-action:hover,
+.btn-secondary-action:hover {
+  background: rgba(179, 155, 93, 0.1) !important;
+  color: var(--gold-glow) !important;
+  box-shadow: inset 0 0 20px rgba(179, 155, 93, 0.2);
+  border-color: var(--gold-glow) !important;
+}
+
+/* Secondary Button Mode (Crimson) */
+.btn-outline-action, .btn-transparent-action {
+  border-color: var(--crimson) !important;
+  color: var(--crimson-glow) !important;
+}
+
+.btn-outline-action:hover, .btn-transparent-action:hover {
+  background: rgba(122, 21, 21, 0.1) !important;
+  color: #ff6b6b !important;
+  box-shadow: inset 0 0 20px rgba(122, 21, 21, 0.3);
+  border-color: #ff6b6b !important;
+}
+
+/* Form Controls - Parchment Input */
+.form-control,
+.form-control-dark {
+  background-color: rgba(10, 10, 12, 0.8) !important;
+  border: 1px solid var(--border-ornate) !important;
+  border-radius: 2px !important;
+  color: var(--parchment) !important;
+  font-family: var(--font-body);
+  padding: 0.75rem;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 10px rgba(179, 155, 93, 0.1) !important;
+  outline: none;
+}
+
+/* Labels */
+label,
+.form-label-custom {
+  color: var(--parchment);
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  letter-spacing: 0.5px;
+}
+
+/* Text Overrides */
+.text-muted,
+.text-secondary,
+.text-secondary-custom {
+  color: var(--text-muted) !important;
+}
+
+.gradient-text,
+.text-gradient-dark {
+  background: none !important;
+  color: var(--crimson-glow);
+}
+
+/* Ambient Elements */
+.bg-splatter {
+  border-radius: 50% !important;
+  background: var(--gold) !important;
+  filter: blur(80px) !important;
+  opacity: 0.05 !important;
+  width: 400px !important;
+  height: 400px !important;
+  z-index: -1;
+  position: fixed;
+}
+
+.splatter-1 {
+  top: -10%;
+  left: -10%;
+  background: var(--crimson) !important;
+}
+
+.splatter-2 {
+  bottom: -10%;
+  right: -10%;
+}
+
+.splatter-3 {
+  display: none !important;
+}
+
+hr {
+  border-top: 1px solid var(--border-ornate) !important;
+  margin: 2rem 0;
+}

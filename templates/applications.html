@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My Applications – CareerPilot{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mb-4">
+        <h2 class="section-title">My Applications</h2>
+        <p class="section-subtitle">Track the status of every job you've applied to</p>
+    </div>
+
+    {% if applications %}
+    <div class="theme-panel" style="overflow-x:auto;">
+        <table class="table-dark-custom">
+            <thead>
+                <tr>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('job_detail', job_id=app.job_id) }}" style="color:var(--text);font-weight:600;">
+                            {{ app.title }}
+                        </a>
+                    </td>
+                    <td>{{ app.company }}</td>
+                    <td>{{ app.location }}</td>
+                    <td class="text-muted-custom">{{ app.applied_date }}</td>
+                    <td>
+                        {% set status_lower = app.status|lower %}
+                        <span class="badge-status badge-{{ status_lower }}">{{ app.status }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="theme-panel text-center py-4">
+        <h6>No applications yet</h6>
+        <p class="text-secondary-custom" style="font-size:.88rem;">Browse jobs and apply to start tracking your applications here.</p>
+        <a href="{{ url_for('jobs') }}" class="btn btn-secondary-action mt-2">Browse Jobs</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

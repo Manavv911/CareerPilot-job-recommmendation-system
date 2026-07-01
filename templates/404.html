@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}404 – Page Not Found{% endblock %}
+
+{% block content %}
+<div class="error-page" style="position:relative;overflow:hidden;">
+    <!-- Decorative floating orbs -->
+    <div class="float-orb float-orb-1" style="top:10%;left:15%;"></div>
+    <div class="float-orb float-orb-2" style="bottom:15%;right:10%;"></div>
+    <div class="float-orb float-orb-3" style="top:50%;left:60%;"></div>
+
+    <h1>404</h1>
+    <p>Oops! The page you're looking for doesn't exist.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary-action px-4">
+        <i class="bi bi-house-door me-1"></i> Go Home
+    </a>
+</div>
+{% endblock %}

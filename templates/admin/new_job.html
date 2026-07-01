@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Post New Job – Admin{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-glass btn-sm mb-4">
+                <i class="bi bi-arrow-left me-1"></i> Back to Admin
+            </a>
+
+            <div class="mb-4">
+                <h2 class="section-title">Post New Job</h2>
+                <p class="section-subtitle">Fill in the details below to publish a new job listing</p>
+            </div>
+
+            <div class="theme-panel">
+                <form method="POST" action="{{ url_for('admin_new_job') }}" id="newJobForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label-custom">Job Title *</label>
+                        <input type="text" name="title" id="title" class="form-control form-control-dark" placeholder="e.g. Junior Software Developer" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="company" class="form-label-custom">Company *</label>
+                            <input type="text" name="company" id="company" class="form-control form-control-dark" placeholder="e.g. TechNova Solutions" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="location" class="form-label-custom">Location</label>
+                            <input type="text" name="location" id="location" class="form-control form-control-dark" placeholder="e.g. Bangalore">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label-custom">Description *</label>
+                        <textarea name="description" id="description" rows="5" class="form-control form-control-dark" placeholder="Describe the role, responsibilities, and requirements..." required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="required_skills" class="form-label-custom">Required Skills <small class="text-muted-custom">(comma separated)</small></label>
+                        <input type="text" name="required_skills" id="required_skills" class="form-control form-control-dark" placeholder="e.g. Python, JavaScript, SQL, Git">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="category" class="form-label-custom">Category</label>
+                            <select name="category" id="category" class="form-select form-select-dark">
+                                <option value="">Select Category</option>
+                                {% set categories = [
+                                    "Software Development", "Web Development", "Data Science",
+                                    "Machine Learning", "Mobile Development", "DevOps",
+                                    "Testing", "Design", "Marketing", "Cybersecurity",
+                                    "Networking", "Database", "Business Analysis",
+                                    "Blockchain", "Game Development", "Embedded Systems",
+                                    "Human Resources", "Finance", "Project Management", "Support"
+                                ] %}
+                                {% for cat in categories %}
+                                    <option value="{{ cat }}">{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="salary" class="form-label-custom">Salary Range</label>
+                            <input type="text" name="salary" id="salary" class="form-control form-control-dark" placeholder="e.g. 5,00,000 - 8,00,000">
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mt-2">
+                        <button type="submit" class="btn btn-secondary-action px-4">Publish Job</button>
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-glass px-4">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

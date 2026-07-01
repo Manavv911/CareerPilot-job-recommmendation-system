@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – CareerPilot{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row align-items-start mb-4">
+        <div class="col-lg-8">
+            <h2 class="section-title">Welcome, <span class="gradient-text">{{ user.name }}</span></h2>
+            <p class="section-subtitle mb-0">Your personalised job recommendations powered by Machine Learning</p>
+        </div>
+        <div class="col-lg-4 d-flex justify-content-lg-end mt-3 mt-lg-0">
+            <div class="theme-panel profile-progress-ring">
+                <div class="progress-ring" style="background: conic-gradient(var(--accent) 0deg, var(--accent) {{ profile_completion }}%, rgba(15, 23, 42, 0.1) {{ profile_completion }}% 100%);">
+                    <div class="ring-inner">
+                        <span>{{ profile_completion }}%</span>
+                    </div>
+                </div>
+                <div class="mt-2" style="font-size:.82rem; color:var(--text-secondary);">{{ completed_fields }} / {{ total_fields }} completed</div>
+                <a href="{{ url_for('profile') }}" class="d-block mt-2 text-decoration-none">Update</a>
+            </div>
+        </div>
+    </div>
+
+    {% if not has_profile %}
+    <!-- Profile Prompt -->
+    <div class="profile-prompt mb-5">
+        <h4 class="mt-2">Complete your profile first</h4>
+        <p>Add your skills, experience, and education so the ML engine can find the best jobs for you.</p>
+        <a href="{{ url_for('profile') }}" class="btn btn-secondary-action mt-2">Set Up Profile</a>
+    </div>
+
+    {% else %}
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4 depth-layer">
+        <div class="col-6 col-md-3">
+            <div class="theme-panel stat-card animated-border">
+                <div class="stat-icon purple"><i class="bi bi-stars"></i></div>
+                <div class="stat-number">{{ recommendations|length }}</div>
+                <div class="stat-label">Recommendations</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="theme-panel stat-card animated-border">
+                <div class="stat-icon green"><i class="bi bi-check2-circle"></i></div>
+                <div class="stat-number">{{ applied_ids|length }}</div>
+                <div class="stat-label">Applied</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="theme-panel stat-card animated-border">
+                <div class="stat-icon blue"><i class="bi bi-heart"></i></div>
+                <div class="stat-number">{{ saved_ids|length }}</div>
+                <div class="stat-label">Saved</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="theme-panel stat-card animated-border">
+                {% if recommendations %}
+                <div class="stat-icon yellow"><i class="bi bi-trophy"></i></div>
+                <div class="stat-number">{{ recommendations[0].match_percent }}%</div>
+                <div class="stat-label">Best Match</div>
+                {% else %}
+                <div class="stat-icon yellow"><i class="bi bi-trophy"></i></div>
+                <div class="stat-number">—</div>
+                <div class="stat-label">Best Match</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ML Info Banner -->
+    <div class="theme-panel mb-4" style="background:var(--accent-bg);border-color:rgba(234,120,30,0.2);">
+        <div class="d-flex gap-3 align-items-center flex-wrap">
+            <i class="bi bi-cpu" style="font-size:1.2rem;color:var(--accent);"></i>
+            <div style="font-size:.85rem;">
+                <strong>ML Engine:</strong>
+                <span class="text-secondary-custom">
+                    TF-IDF Vectorizer → Cosine Similarity → Top {{ recommendations|length }} matches
+                </span>
+            </div>
+            <a href="{{ url_for('profile') }}" class="btn btn-glass btn-sm ms-auto">Edit Profile</a>
+        </div>
+    </div>
+
+    <!-- Recommendations Grid -->
+    <h5 class="fw-semibold mb-3">Top Recommendations</h5>
+
+    {% if recommendations %}
+    <div class="row g-3">
+        {% for rec in recommendations %}
+        <div class="col-md-6 col-lg-4">
+            <div class="theme-panel job-card h-100 d-flex flex-column">
+                <span class="match-badge">{{ rec.match_percent }}%</span>
+
+                <div class="d-flex gap-3 align-items-start mb-2">
+                    <div class="company-icon">{{ rec.job.company[0] }}</div>
+                    <div style="min-width:0;">
+                        <h5>
+                            <a href="{{ url_for('job_detail', job_id=rec.job.id) }}">{{ rec.job.title }}</a>
+                        </h5>
+                        <p class="meta mb-0"><i class="bi bi-building"></i> {{ rec.job.company }}</p>
+                    </div>
+                </div>
+
+                <p class="meta">
+                    <i class="bi bi-geo-alt"></i> {{ rec.job.location }}
+                    {% if rec.job.category %}
+                    · <i class="bi bi-tag"></i> {{ rec.job.category }}
+                    {% endif %}
+                </p>
+
+                {% if rec.job.required_skills %}
+                <div class="skills-list">
+                    {% for skill in rec.job.required_skills.split(',')[:5] %}
+                    <span class="skill-tag">{{ skill.strip() }}</span>
+                    {% endfor %}
+                    {% if rec.job.required_skills.split(',')|length > 5 %}
+                    <span class="skill-tag">+{{ rec.job.required_skills.split(',')|length - 5 }}</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div class="match-bar-container mt-auto">
+                    <div class="match-bar" style="width:{{ rec.match_percent }}%;"></div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <span class="salary">
+                        {% if rec.job.salary %}₹{{ rec.job.salary }}{% else %}—{% endif %}
+                    </span>
+                    <div class="d-flex gap-2">
+                        <form action="{{ url_for('save_job', job_id=rec.job.id) }}" method="POST"
+                            style="display:inline;">
+                            <button type="submit" class="save-btn {{ 'saved' if rec.job.id in saved_ids else '' }}"
+                                title="Save job">
+                                <i class="bi bi-{{ 'heart-fill' if rec.job.id in saved_ids else 'heart' }}"></i>
+                            </button>
+                        </form>
+                        {% if rec.job.id in applied_ids %}
+                        <span class="badge-status badge-applied">Applied</span>
+                        {% else %}
+                        <form action="{{ url_for('apply', job_id=rec.job.id) }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-secondary-action btn-sm px-3">Apply</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="theme-panel text-center py-4">
+        <p class="text-secondary-custom mb-0">No recommendations yet. Update your profile to get started.</p>
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

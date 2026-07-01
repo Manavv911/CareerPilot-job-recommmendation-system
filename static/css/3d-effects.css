@@ -1,0 +1,195 @@
+/* ============================================================
+   3d-effects.css – Overridden for Gothic Literature Theme
+   Candlelight pulses, elegant fades, and soft shadows
+   ============================================================ */
+
+/* =============================================
+   ANIMATED BORDER — Subtle Gold Pulse
+   ============================================= */
+.animated-border {
+  position: relative;
+}
+
+.animated-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--gold);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: goldPulse 4s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes goldPulse {
+  0%   { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+/* Subtle glow underneath */
+.animated-border::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: 0 0 20px rgba(179, 155, 93, 0.1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* =============================================
+   RIPPLE EFFECT — Soft Fade
+   ============================================= */
+.ripple-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(179, 155, 93, 0.1);
+  transform: scale(0);
+  animation: rippleFade 0.8s ease-out forwards;
+  pointer-events: none;
+  z-index: 10;
+}
+
+@keyframes rippleFade {
+  0% { transform: scale(0); opacity: 0.8; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+/* =============================================
+   DEPTH LAYERS — Soft Perspective
+   ============================================= */
+.depth-layer {
+  transform-style: preserve-3d;
+  perspective: 1200px;
+}
+
+.depth-layer > * {
+  transform: translateZ(0);
+  transition: transform 0.4s ease;
+}
+
+/* =============================================
+   NEON TEXT GLOW -> Crimson Glow
+   ============================================= */
+.neon-text {
+  text-shadow: 0 0 10px rgba(122, 21, 21, 0.6);
+}
+
+/* =============================================
+   HOLOGRAPHIC SHIMMER -> Vintage Sheen
+   ============================================= */
+.holo-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.holo-shimmer::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 40%,
+    rgba(179, 155, 93, 0.05) 50%,
+    transparent 60%
+  );
+  transform: rotate(0deg) translateY(-100%);
+  transition: transform 0.8s ease;
+  pointer-events: none;
+}
+
+.holo-shimmer:hover::after {
+  transform: rotate(0deg) translateY(100%);
+}
+
+/* =============================================
+   FLOATING ANIMATION VARIANTS -> Suspenseful Hover
+   ============================================= */
+.float-slow {
+  animation: suspenseHover 8s ease-in-out infinite;
+}
+
+.float-medium {
+  animation: suspenseHover 6s ease-in-out infinite;
+}
+
+.float-fast {
+  animation: suspenseHover 4s ease-in-out infinite;
+}
+
+@keyframes suspenseHover {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+/* =============================================
+   PULSE GLOW — for icons
+   ============================================= */
+.pulse-glow {
+  animation: pulseGothic 3s ease-in-out infinite;
+}
+
+@keyframes pulseGothic {
+  0%, 100% { box-shadow: 0 0 5px rgba(179, 155, 93, 0.1); }
+  50% { box-shadow: 0 0 15px rgba(179, 155, 93, 0.3); }
+}
+
+/* =============================================
+   SCALE ENTRANCE -> Elegant Fade In
+   ============================================= */
+.scale-in {
+  animation: elegantFadeIn 0.8s ease-out forwards;
+}
+
+@keyframes elegantFadeIn {
+  0%   { transform: translateY(10px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* =============================================
+   STAGGER DELAYS
+   ============================================= */
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
+.stagger-5 { animation-delay: 0.5s; }
+.stagger-6 { animation-delay: 0.6s; }
+.stagger-7 { animation-delay: 0.7s; }
+.stagger-8 { animation-delay: 0.8s; }
+
+/* =============================================
+   ANIMATED UNDERLINE -> Classic Gold Underline
+   ============================================= */
+.animated-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.animated-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--gold);
+  transition: width 0.4s ease;
+}
+
+.animated-underline:hover::after {
+  width: 100%;
+}

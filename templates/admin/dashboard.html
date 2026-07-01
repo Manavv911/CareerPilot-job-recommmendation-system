@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – CareerPilot{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="admin-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="section-title mb-1">Admin Dashboard</h2>
+                <p class="text-secondary-custom mb-0">Manage jobs, view applications, and monitor the platform</p>
+            </div>
+            <a href="{{ url_for('admin_new_job') }}" class="btn btn-secondary-action">Post New Job</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="theme-panel stat-card">
+                <div class="stat-icon purple"><i class="bi bi-briefcase"></i></div>
+                <div class="stat-number">{{ jobs|length }}</div>
+                <div class="stat-label">Total Jobs</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="theme-panel stat-card">
+                <div class="stat-icon green"><i class="bi bi-file-earmark-check"></i></div>
+                <div class="stat-number">{{ total_apps }}</div>
+                <div class="stat-label">Total Applications</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="theme-panel stat-card">
+                <div class="stat-icon blue"><i class="bi bi-graph-up-arrow"></i></div>
+                <div class="stat-number">{{ "%.1f"|format(total_apps / jobs|length) if jobs|length > 0 else '0' }}</div>
+                <div class="stat-label">Avg Apps/Job</div>
+            </div>
+        </div>
+    </div>
+
+    <h5 class="fw-semibold mb-3">All Jobs</h5>
+
+    <div class="theme-panel" style="overflow-x:auto;">
+        <table class="table-dark-custom">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Title</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Category</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td class="text-muted-custom">{{ job.id }}</td>
+                    <td><strong>{{ job.title }}</strong></td>
+                    <td>{{ job.company }}</td>
+                    <td>{{ job.location }}</td>
+                    <td><span class="skill-tag">{{ job.category }}</span></td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('admin_applicants', job_id=job.id) }}" class="btn btn-glass btn-sm">Applicants</a>
+                            <form action="{{ url_for('admin_delete_job', job_id=job.id) }}" method="POST" onsubmit="return confirm('Delete this job?');">
+                                <button type="submit" class="btn btn-danger-custom btn-sm"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

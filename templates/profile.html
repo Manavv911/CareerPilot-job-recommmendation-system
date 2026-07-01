@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}My Profile – CareerPilot{% endblock %}
+
+{% block content %}
+<div class="container py-5 profile-page">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <h2 class="section-title">My Profile</h2>
+                <p class="section-subtitle mb-0">Update your profile to improve job recommendations</p>
+            </div>
+
+            <div class="theme-panel">
+                <form method="POST" action="{{ url_for('profile') }}" id="profileForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="mb-4">
+                        <label for="skills" class="form-label-custom">Skills <small class="text-muted-custom">(comma separated)</small></label>
+                        <textarea name="skills" id="skills" rows="3" class="form-control form-control-dark"
+                            placeholder="e.g. Python, Machine Learning, SQL, Pandas, scikit-learn">{{ user.skills or '' }}</textarea>
+                        <small class="text-muted-custom">These carry the most weight in the recommendation algorithm.</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="experience" class="form-label-custom">Experience</label>
+                        <textarea name="experience" id="experience" rows="3" class="form-control form-control-dark"
+                            placeholder="e.g. 1 year internship in data analysis at XYZ Corp">{{ user.experience or '' }}</textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="education" class="form-label-custom">Education</label>
+                        <input type="text" name="education" id="education" class="form-control form-control-dark"
+                            placeholder="e.g. B.Tech in Computer Science" value="{{ user.education or '' }}">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label for="location" class="form-label-custom">Preferred Location</label>
+                            <input type="text" name="location" id="location" class="form-control form-control-dark"
+                                placeholder="e.g. Bangalore" value="{{ user.location or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label for="preferred_category" class="form-label-custom">Preferred Category</label>
+                            <select name="preferred_category" id="preferred_category" class="form-select form-select-dark">
+                                <option value="">Any Category</option>
+                                {% set categories = [
+                                    "Software Development", "Web Development", "Data Science",
+                                    "Machine Learning", "Mobile Development", "DevOps",
+                                    "Testing", "Design", "Marketing", "Cybersecurity",
+                                    "Networking", "Database", "Business Analysis",
+                                    "Blockchain", "Game Development", "Embedded Systems",
+                                    "Human Resources", "Finance", "Project Management", "Support"
+                                ] %}
+                                {% for cat in categories %}
+                                    <option value="{{ cat }}" {% if user.preferred_category == cat %}selected{% endif %}>{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-secondary-action px-4">Save Profile</button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-glass px-4">Back to Dashboard</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Info box -->
+            <div class="theme-panel mt-4" style="background:var(--info-bg);border-color:#bfdbfe;">
+                <div class="d-flex gap-3 align-items-start">
+                    <i class="bi bi-info-circle" style="font-size:1.1rem;color:var(--info);flex-shrink:0;margin-top:2px;"></i>
+                    <div>
+                        <h6 class="fw-semibold mb-1" style="font-size:.85rem;">How the ML engine uses your profile</h6>
+                        <p class="mb-0 text-secondary-custom" style="font-size:.82rem;">
+                            Your profile text (skills + experience + education) is converted into a TF-IDF vector.
+                            Each job listing is also vectorised. The engine then uses Cosine Similarity
+                            to score every job from 0–100% match. The more details you add, the better the recommendations.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

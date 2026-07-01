@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Saved Jobs – CareerPilot{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mb-4">
+        <h2 class="section-title">Saved Jobs</h2>
+        <p class="section-subtitle">Jobs you've bookmarked for later</p>
+    </div>
+
+    {% if jobs %}
+    <div class="row g-3">
+        {% for job in jobs %}
+        <div class="col-md-6 col-lg-4">
+            <div class="theme-panel job-card h-100 d-flex flex-column">
+                <div class="d-flex gap-3 align-items-start mb-2">
+                    <div class="company-icon">{{ job.company[0] }}</div>
+                    <div style="min-width:0;">
+                        <h5><a href="{{ url_for('job_detail', job_id=job.id) }}">{{ job.title }}</a></h5>
+                        <p class="meta mb-0"><i class="bi bi-building"></i> {{ job.company }}</p>
+                    </div>
+                </div>
+
+                <p class="meta">
+                    <i class="bi bi-geo-alt"></i> {{ job.location }}
+                    {% if job.category %} · <i class="bi bi-tag"></i> {{ job.category }}{% endif %}
+                </p>
+
+                {% if job.required_skills %}
+                <div class="skills-list">
+                    {% for skill in job.required_skills.split(',')[:4] %}
+                    <span class="skill-tag">{{ skill.strip() }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between align-items-center mt-auto pt-3">
+                    <span class="salary">{% if job.salary %}₹{{ job.salary }}{% else %}—{% endif %}</span>
+                    <div class="d-flex gap-2">
+                        <form action="{{ url_for('save_job', job_id=job.id) }}" method="POST">
+                            <button type="submit" class="save-btn saved" title="Remove">
+                                <i class="bi bi-heart-fill"></i>
+                            </button>
+                        </form>
+                        <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-glass btn-sm">View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="theme-panel text-center py-4">
+        <h6>No saved jobs</h6>
+        <p class="text-secondary-custom" style="font-size:.88rem;">Click the heart icon on any job to save it here.</p>
+        <a href="{{ url_for('jobs') }}" class="btn btn-secondary-action mt-2">Browse Jobs</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

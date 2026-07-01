@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}CareerPilot – Find Your Dream Job{% endblock %}
+
+{% block content %}
+<section class="hero-enhanced">
+    <!-- Animated modern ambient background blobs -->
+    <div class="bg-splatter splatter-1"></div>
+    <div class="bg-splatter splatter-2"></div>
+    <div class="bg-splatter splatter-3"></div>
+
+    <div class="container hero-container">
+        <div class="hero-panel">
+            <span class="hero-badge-glow">
+                <i class="bi bi-sparkles me-2 text-teal"></i> A calmer way to find your next role
+            </span>
+            <h1 class="hero-title-premium text-glitch" data-text="Find roles that fit your experience.">
+                Find roles that fit <br class="d-none d-md-block">your <span class="gradient-text">experience</span>.
+            </h1>
+            <p class="hero-subtitle-premium">
+                CareerPilot helps you discover relevant openings, keep track of applications, and move forward with clarity and confidence.
+            </p>
+            <div class="d-flex gap-3 justify-content-center flex-wrap mt-4">
+                {% if user %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary-action px-4 py-2.5">
+                        Go to Dashboard <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="btn btn-primary-action px-4 py-2.5">
+                        Create profile <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                    <a href="{{ url_for('jobs') }}" class="btn btn-transparent-action px-4 py-2.5">
+                        Browse jobs <i class="bi bi-search ms-2"></i>
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="hero-stats-enhanced mt-5">
+                <div class="hero-stat-item">
+                    <span class="stat-number">41+</span>
+                    <span class="stat-label">Live Openings</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="hero-stat-item">
+                    <span class="stat-number">4.8/5</span>
+                    <span class="stat-label">Candidate Satisfaction</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="hero-stat-item">
+                    <span class="stat-number">1 Place</span>
+                    <span class="stat-label">For Your Whole Search</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5 mt-4">
+    <div class="text-center mb-5">
+        <span class="badge bg-soft-teal mb-3 px-3 py-2 fw-medium text-uppercase tracking-wider">The Platform Difference</span>
+        <h2 class="section-title-premium">Why CareerPilot feels different</h2>
+        <p class="section-subtitle-premium">A sharper, more decisive path from profile to application.</p>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="feature-icon-container gradient-teal">
+                    <i class="bi bi-person-badge-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Build a stronger profile</h5>
+                <p class="text-muted fs-7">Shape a profile that reflects your real experience, skills, and the exact direction you want your career to go next.</p>
+                <div class="card-glow-overlay"></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="feature-icon-container gradient-blue">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-3">See relevant opportunities</h5>
+                <p class="text-muted fs-7">Review matches that align closely with your background, avoiding the endless noise of disconnected suggestions.</p>
+                <div class="card-glow-overlay"></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="feature-icon-container gradient-purple">
+                    <i class="bi bi-kanban-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Stay organised</h5>
+                <p class="text-muted fs-7">Save job posts, track your application stages, and keep your career momentum visible on a single dashboard.</p>
+                <div class="card-glow-overlay"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5 mb-5">
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-7">
+            <div class="feature-panel">
+                <span class="panel-badge mb-3">Built for decisive search</span>
+                <h3 class="fw-bold mb-3 text-gradient-dark">Less noise. More momentum.</h3>
+                <p class="text-muted mb-4">The experience stays focused on practical, actionable steps: reviewing personalized recommendations, verifying your profile, and submitting applications with confidence.</p>
+                <ul class="premium-check-list">
+                    <li>
+                        <div class="check-icon"><i class="bi bi-check-lg"></i></div>
+                        <span>Personalised recommendations powered by smart matching</span>
+                    </li>
+                    <li>
+                        <div class="check-icon"><i class="bi bi-check-lg"></i></div>
+                        <span>Saved jobs and active application tracking in one place</span>
+                    </li>
+                    <li>
+                        <div class="check-icon"><i class="bi bi-check-lg"></i></div>
+                        <span>A straightforward dashboard that keeps your next move clear</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="cta-panel text-white">
+                <div class="cta-overlay-blobs"></div>
+                <span class="panel-badge-white mb-3">Designed to stand out</span>
+                <h3 class="fw-bold mb-3">A bold, clean experience</h3>
+                <p class="opacity-90 mb-4">The interface leans into high-quality structure, richer layout contrast, and a modern, confident presence.</p>
+                <a href="{{ url_for('register') }}" class="btn btn-outline-action mt-auto w-100 py-3">
+                    Start Your Search Now <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<!-- Crowd-canvas and peeps removed as requested. Clean, modern vanilla enhancements added. -->
+{% endblock %}
