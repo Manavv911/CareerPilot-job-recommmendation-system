@@ -26,6 +26,9 @@ from flask import (
     Flask, render_template, request, redirect, url_for, flash, session, abort
 )
 from werkzeug.security import generate_password_hash, check_password_hash
+from dotenv import load_dotenv
+
+load_dotenv()
 
 import models
 import recommendation

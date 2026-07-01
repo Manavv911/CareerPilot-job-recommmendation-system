@@ -14,9 +14,9 @@
   --gold-glow: #d4ba73;
   --parchment: #e8dcc7;
   --text-main: #d3cbb8;
-  --text-muted: #8c8577;
+  --text-muted: #bfb7a6;
   --border-ornate: #3a332a;
-  
+
   /* Font Families */
   --font-heading: 'Cormorant Garamond', serif;
   --font-body: 'Playfair Display', serif;
@@ -25,7 +25,7 @@
 body {
   background-color: var(--bg-dark);
   /* Subtle vignette, texture, and a modern tech grid */
-  background-image: 
+  background-image:
     radial-gradient(circle at center, transparent 0%, rgba(5, 5, 5, 0.9) 100%),
     linear-gradient(rgba(179, 155, 93, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(179, 155, 93, 0.03) 1px, transparent 1px);
@@ -36,10 +36,19 @@ body {
   position: relative;
   overflow-x: hidden;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
 }
 
 /* Remove old waves completely */
-body::before, body::after, html::before, html::after {
+body::before,
+body::after,
+html::before,
+html::after {
   display: none !important;
 }
 
@@ -52,14 +61,20 @@ body::after {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(179, 155, 93, 0.05) 50%, rgba(179, 155, 93, 0.05));
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0) 50%, rgba(179, 155, 93, 0.05) 50%, rgba(179, 155, 93, 0.05));
   background-size: 100% 4px;
   z-index: 9999;
   pointer-events: none;
 }
 
 /* Typography - Elegant & Dramatic */
-h1, h2, h3, h4, h5, h6, .stat-number {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.stat-number {
   font-family: var(--font-heading);
   font-weight: 600;
   color: var(--parchment);
@@ -131,7 +146,8 @@ h1, h2, h3, h4, h5, h6, .stat-number {
 }
 
 /* Ornate inner border effect */
-.theme-panel::before, .feature-card::before {
+.theme-panel::before,
+.feature-card::before {
   content: '';
   position: absolute;
   top: 6px;
@@ -160,12 +176,35 @@ h1, h2, h3, h4, h5, h6, .stat-number {
 }
 
 @keyframes cyberGothicGlitch {
-  0% { text-shadow: 2px 0 0 rgba(179, 155, 93, 0.4), -2px 0 0 rgba(122, 21, 21, 0.4); transform: translate(0); }
-  10% { text-shadow: -2px 0 0 rgba(179, 155, 93, 0.6), 2px 0 0 rgba(122, 21, 21, 0.6); transform: translate(-1px, 1px); }
-  20% { text-shadow: 2px 0 0 rgba(179, 155, 93, 0.4), -2px 0 0 rgba(122, 21, 21, 0.4); transform: translate(1px, -1px); }
-  30% { text-shadow: 0 0 10px rgba(179, 155, 93, 0.8), 0 0 5px rgba(122, 21, 21, 0.5); transform: translate(0); opacity: 0.9; }
-  35% { opacity: 1; }
-  100% { text-shadow: 2px 0 0 rgba(179, 155, 93, 0.4), -2px 0 0 rgba(122, 21, 21, 0.4); transform: translate(0); }
+  0% {
+    text-shadow: 2px 0 0 rgba(179, 155, 93, 0.4), -2px 0 0 rgba(122, 21, 21, 0.4);
+    transform: translate(0);
+  }
+
+  10% {
+    text-shadow: -2px 0 0 rgba(179, 155, 93, 0.6), 2px 0 0 rgba(122, 21, 21, 0.6);
+    transform: translate(-1px, 1px);
+  }
+
+  20% {
+    text-shadow: 2px 0 0 rgba(179, 155, 93, 0.4), -2px 0 0 rgba(122, 21, 21, 0.4);
+    transform: translate(1px, -1px);
+  }
+
+  30% {
+    text-shadow: 0 0 10px rgba(179, 155, 93, 0.8), 0 0 5px rgba(122, 21, 21, 0.5);
+    transform: translate(0);
+    opacity: 0.9;
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  100% {
+    text-shadow: 2px 0 0 rgba(179, 155, 93, 0.4), -2px 0 0 rgba(122, 21, 21, 0.4);
+    transform: translate(0);
+  }
 }
 
 /* Gothic Buttons */
@@ -196,16 +235,34 @@ h1, h2, h3, h4, h5, h6, .stat-number {
 }
 
 /* Secondary Button Mode (Crimson) */
-.btn-outline-action, .btn-transparent-action {
+.btn-outline-action,
+.btn-transparent-action {
   border-color: var(--crimson) !important;
   color: var(--crimson-glow) !important;
 }
 
-.btn-outline-action:hover, .btn-transparent-action:hover {
+.btn-outline-action:hover,
+.btn-transparent-action:hover {
   background: rgba(122, 21, 21, 0.1) !important;
   color: #ff6b6b !important;
   box-shadow: inset 0 0 20px rgba(122, 21, 21, 0.3);
   border-color: #ff6b6b !important;
+}
+
+/* Glass Buttons (Brighter Gray for Applicants etc.) */
+.btn-glass {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #e2dcd0 !important; /* Brighter gray */
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 4px;
+  backdrop-filter: blur(4px);
+  transition: all 0.3s ease;
+}
+
+.btn-glass:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
 }
 
 /* Form Controls - Parchment Input */
