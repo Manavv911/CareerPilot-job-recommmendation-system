@@ -9,6 +9,22 @@
                 <h2 class="section-title">My Profile</h2>
                 <p class="section-subtitle mb-0">Update your profile to improve job recommendations</p>
             </div>
+            
+            <!-- AI Resume Parser -->
+            <div class="theme-panel mb-4" style="border-color: var(--primary);">
+                <div class="d-flex gap-3 align-items-center mb-3">
+                    <i class="bi bi-file-earmark-pdf" style="font-size:1.5rem;color:var(--primary);"></i>
+                    <div>
+                        <h6 class="fw-semibold mb-1">AI Resume Parsing</h6>
+                        <p class="mb-0 text-secondary-custom" style="font-size:.85rem;">Upload your PDF resume and let our AI automatically extract your skills.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('upload_resume') }}" enctype="multipart/form-data" class="d-flex gap-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="file" name="resume" class="form-control form-control-dark" accept=".pdf" required>
+                    <button type="submit" class="btn btn-primary-action" style="white-space:nowrap;">Extract AI Skills</button>
+                </form>
+            </div>
 
             <div class="theme-panel">
                 <form method="POST" action="{{ url_for('profile') }}" id="profileForm">
@@ -67,13 +83,13 @@
             <!-- Info box -->
             <div class="theme-panel mt-4" style="background:var(--info-bg);border-color:#bfdbfe;">
                 <div class="d-flex gap-3 align-items-start">
-                    <i class="bi bi-info-circle" style="font-size:1.1rem;color:var(--info);flex-shrink:0;margin-top:2px;"></i>
+                    <i class="bi bi-cpu" style="font-size:1.1rem;color:var(--info);flex-shrink:0;margin-top:2px;"></i>
                     <div>
-                        <h6 class="fw-semibold mb-1" style="font-size:.85rem;">How the ML engine uses your profile</h6>
+                        <h6 class="fw-semibold mb-1" style="font-size:.85rem;">Powered by Deep Learning Embeddings</h6>
                         <p class="mb-0 text-secondary-custom" style="font-size:.82rem;">
-                            Your profile text (skills + experience + education) is converted into a TF-IDF vector.
-                            Each job listing is also vectorised. The engine then uses Cosine Similarity
-                            to score every job from 0–100% match. The more details you add, the better the recommendations.
+                            Your profile is processed by an advanced Neural Network (Sentence Transformers) 
+                            that understands the semantic meaning of your skills, not just exact keywords. 
+                            It compares your 384-dimensional semantic vector against all available jobs to find the perfect match.
                         </p>
                     </div>
                 </div>

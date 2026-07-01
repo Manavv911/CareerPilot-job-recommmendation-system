@@ -1,150 +1,154 @@
 """
 recommendation.py
-The Machine Learning recommendation engine.
+The Advanced Machine Learning recommendation engine.
 
-This module implements CONTENT-BASED FILTERING using two classic NLP/ML techniques:
-
-    1. TF-IDF Vectorization  (Term Frequency - Inverse Document Frequency)
-       Converts text (a user's profile, a job's description) into a numeric vector.
-       Words that are frequent in one document but rare across all documents
-       get higher weights, so they matter more for matching.
-
-    2. Cosine Similarity
-       Measures how similar two vectors (and therefore two texts) are by computing
-       the cosine of the angle between them. Score ranges from 0 (no similarity)
-       to 1 (identical).
-
-How recommendations are produced:
-    - Build a single "profile text" for the user from their skills + experience +
-      education + preferred category + location.
-    - Build a "job text" for every job from its title + required skills +
-      description + category + location.
-    - Vectorize everything with TfidfVectorizer.
-    - Compute cosine similarity between the user vector and each job vector.
-    - Sort jobs by similarity score (highest first) and return the top N.
-
-This is a genuine, widely-used ML approach for recommendation systems and is
-straightforward to explain in a project presentation / viva.
+This module uses Deep Learning Embeddings (Sentence Transformers) for Semantic Search.
+Instead of just matching exact keywords, it understands the *meaning* behind the text.
 """
 
-import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+import re
+
+try:
+    import numpy as np
+    from sentence_transformers import SentenceTransformer
+    from sklearn.metrics.pairwise import cosine_similarity
+    _ML_AVAILABLE = True
+except ImportError:
+    np = None
+    SentenceTransformer = None
+    cosine_similarity = None
+    _ML_AVAILABLE = False
 
 import models
 
+# Global model variable to avoid reloading it on every request
+_model = None
+
+
+def get_model():
+    """Lazy load the sentence transformer model or fall back to keyword matching."""
+    global _model
+    if _model is None:
+        if not _ML_AVAILABLE:
+            print("[ML] sentence-transformers not installed; using keyword-based matching.")
+            _model = "fallback"
+        else:
+            print("[ML] Loading SentenceTransformer model...")
+            _model = SentenceTransformer('all-MiniLM-L6-v2')
+    return _model
+
+
+def _tokenize(text):
+    return re.findall(r"[a-zA-Z0-9#+./-]+", (text or "").lower())
+
+
+def _keyword_similarity(text_a, text_b):
+    tokens_a = set(_tokenize(text_a))
+    tokens_b = set(_tokenize(text_b))
+    if not tokens_a or not tokens_b:
+        return 0.0
+    overlap = tokens_a & tokens_b
+    union = tokens_a | tokens_b
+    return len(overlap) / len(union) if union else 0.0
 
 def build_user_text(user):
-    """Combine all profile fields into one text document for the user."""
+    """Combine profile fields into a descriptive paragraph for the embedding model."""
     fields = [
-        user["skills"] or "",
-        user["experience"] or "",
-        user["education"] or "",
-        user["preferred_category"] or "",
-        user["location"] or "",
+        f"Skills: {user['skills'] or ''}.",
+        f"Experience: {user['experience'] or ''}.",
+        f"Education: {user['education'] or ''}.",
+        f"Preferred Category: {user['preferred_category'] or ''}.",
+        f"Location: {user['location'] or ''}."
     ]
-    # Repeat skills 3x so they carry more weight in the matching
-    skills_boost = (user["skills"] or "") + " " + (user["skills"] or "")
-    return " ".join([skills_boost] + fields).strip()
-
+    return " ".join(fields).strip()
 
 def build_job_text(job):
-    """Combine all job fields into one text document."""
+    """Combine job fields into a descriptive paragraph for the embedding model."""
     fields = [
-        job["title"] or "",
-        job["required_skills"] or "",
-        job["description"] or "",
-        job["category"] or "",
-        job["location"] or "",
+        f"Job Title: {job['title'] or ''}.",
+        f"Required Skills: {job['required_skills'] or ''}.",
+        f"Category: {job['category'] or ''}.",
+        f"Location: {job['location'] or ''}.",
+        f"Description: {job['description'] or ''}."
     ]
-    # Repeat title & required_skills so they weigh more
-    boost = (job["title"] or "") + " " + (job["required_skills"] or "")
-    return " ".join([boost] + fields).strip()
+    return " ".join(fields).strip()
 
 
 def recommend_jobs(user, jobs, top_n=10):
     """
-    Return the top_n jobs most similar to the user's profile.
-
-    Args:
-        user: a sqlite Row (dict-like) with profile fields
-        jobs: a list of job Rows
-        top_n: number of recommendations to return
-
-    Returns:
-        List of dicts: [{job: <job row>, score: <0..1>, match_percent: <int>}, ...]
-        sorted by score descending.
+    Return the top_n jobs most similar to the user's profile using Deep Learning embeddings.
     """
     if not jobs or not user:
         return []
 
     user_text = build_user_text(user)
-    job_texts = [build_job_text(job) for job in jobs]
-
+    
     # If the user has an empty profile, we cannot do content-based matching.
-    if not user_text.strip():
+    if len(user_text) < 30: # arbitrary small threshold for 'basically empty'
         return []
 
-    # Combine user text + all job texts into one corpus for TF-IDF fitting.
-    documents = [user_text] + job_texts
+    job_texts = [build_job_text(job) for job in jobs]
 
-    # Create the TF-IDF vectorizer.
-    #   - lowercase=True        : ignore case
-    #   - token_pattern         : keep words AND numbers (e.g., "python3", "c++")
-    #   - stop_words='english'  : drop common filler words ("the", "and", ...)
-    vectorizer = TfidfVectorizer(
-        lowercase=True,
-        stop_words="english",
-        token_pattern=r"(?u)\b\w[\w\+#]*\b",
-    )
+    model = get_model()
 
-    # Fit the vectorizer on the whole corpus and transform into a matrix.
-    tfidf_matrix = vectorizer.fit_transform(documents)
+    if model == "fallback":
+        scored = []
+        for job, job_text in zip(jobs, job_texts):
+            score = _keyword_similarity(user_text, job_text)
+            match_pct = max(0, min(99, int(round(score * 100))))
+            scored.append(
+                {
+                    "job": job,
+                    "score": float(score),
+                    "match_percent": match_pct,
+                }
+            )
+        scored.sort(key=lambda x: x["score"], reverse=True)
+        return scored[:top_n]
 
-    # Row 0 is the user, rows 1..n are the jobs.
-    user_vector = tfidf_matrix[0]
-    job_vectors = tfidf_matrix[1:]
+    # Generate dense vector embeddings for the user and all jobs
+    # This maps the text into a 384-dimensional semantic space
+    user_embedding = model.encode([user_text])
+    job_embeddings = model.encode(job_texts)
 
-    # Cosine similarity between the user and every job (returns an array).
-    similarities = cosine_similarity(user_vector, job_vectors).flatten()
+    # Compute cosine similarity
+    similarities = cosine_similarity(user_embedding, job_embeddings).flatten()
 
     # Pair each job with its score and sort descending.
     scored = []
     for job, score in zip(jobs, similarities):
+        # We cap the percentage at 99% and ensure it doesn't go below 0
+        match_pct = max(0, min(99, int(round(score * 100))))
+        
         scored.append(
             {
                 "job": job,
                 "score": float(score),
-                "match_percent": int(round(score * 100)),
+                "match_percent": match_pct,
             }
         )
+        
     scored.sort(key=lambda x: x["score"], reverse=True)
-
     return scored[:top_n]
 
 
-# ----------------------------------------------------------------------------
-# Quick self-test: run `python recommendation.py` to verify the engine works.
-# ----------------------------------------------------------------------------
 if __name__ == "__main__":
     print("=" * 60)
-    print("JOB RECOMMENDATION ENGINE - SELF TEST")
+    print("ADVANCED ML ENGINE - SELF TEST")
     print("=" * 60)
 
-    # Build a fake user profile (a machine-learning enthusiast)
     class FakeRow(dict):
         __getattr__ = dict.__getitem__
 
     test_user = FakeRow(
         name="Test User",
-        skills="Python, Machine Learning, SQL, Pandas, scikit-learn",
-        experience="2 years building ML models",
-        education="B.Tech Computer Science",
-        preferred_category="Machine Learning",
-        location="Bangalore",
+        skills="React, Node.js, Frontend Development",
+        experience="3 years building web apps",
+        education="B.Sc Computer Science",
+        preferred_category="Software Engineering",
+        location="Remote",
     )
 
-    # Pull real jobs from the database
     jobs = models.get_all_jobs()
     if not jobs:
         print("[!] No jobs found. Run `python init_db.py` first.")
@@ -152,7 +156,7 @@ if __name__ == "__main__":
         recs = recommend_jobs(test_user, jobs, top_n=5)
         print(f"\nUser profile: {test_user['name']}")
         print(f"Skills: {test_user['skills']}\n")
-        print("TOP 5 RECOMMENDED JOBS:")
+        print("TOP 5 SEMANTIC MATCHES:")
         print("-" * 60)
         for i, rec in enumerate(recs, 1):
             print(

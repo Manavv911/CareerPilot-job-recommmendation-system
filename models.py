@@ -10,6 +10,7 @@ Tables:
     jobs          - job postings
     applications  - which user applied to which job
     saved_jobs    - which user saved (bookmarked) which job
+    notifications - smart alerts for users
 """
 
 import sqlite3
@@ -17,10 +18,91 @@ from werkzeug.security import generate_password_hash
 from config import DATABASE
 
 
+SCHEMA_STATEMENTS = [
+    """
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        password_hash TEXT NOT NULL,
+        skills TEXT DEFAULT '',
+        experience TEXT DEFAULT '',
+        education TEXT DEFAULT '',
+        location TEXT DEFAULT '',
+        preferred_category TEXT DEFAULT '',
+        is_admin INTEGER DEFAULT 0
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS jobs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        company TEXT NOT NULL,
+        description TEXT NOT NULL,
+        required_skills TEXT DEFAULT '',
+        location TEXT DEFAULT '',
+        category TEXT DEFAULT '',
+        salary TEXT DEFAULT '',
+        posted_date TEXT DEFAULT (datetime('now','localtime'))
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS applications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        job_id INTEGER NOT NULL,
+        status TEXT DEFAULT 'Applied',
+        applied_date TEXT DEFAULT (datetime('now','localtime')),
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE,
+        UNIQUE (user_id, job_id)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS saved_jobs (
+        user_id INTEGER NOT NULL,
+        job_id INTEGER NOT NULL,
+        PRIMARY KEY (user_id, job_id),
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS notifications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        message TEXT NOT NULL,
+        is_read INTEGER DEFAULT 0,
+        created_at TEXT DEFAULT (datetime('now','localtime')),
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+    """,
+]
+
+
+def initialize_database(conn=None):
+    """Create required tables if the database is empty or brand new."""
+    if conn is None:
+        conn = sqlite3.connect(DATABASE)
+        conn.row_factory = sqlite3.Row
+        should_close = True
+    else:
+        should_close = False
+
+    conn.execute("PRAGMA foreign_keys = ON")
+    for statement in SCHEMA_STATEMENTS:
+        conn.execute(statement)
+    conn.commit()
+
+    if should_close:
+        conn.close()
+
+
 def get_db():
     """Open a new SQLite connection. Row objects behave like dicts (row['col'])."""
     conn = sqlite3.connect(DATABASE)
     conn.row_factory = sqlite3.Row
+    initialize_database(conn)
     return conn
 
 
@@ -54,6 +136,14 @@ def get_user_by_id(user_id):
     conn.close()
     return row
 
+def get_all_users(include_admins=False):
+    conn = get_db()
+    if include_admins:
+        rows = conn.execute("SELECT * FROM users").fetchall()
+    else:
+        rows = conn.execute("SELECT * FROM users WHERE is_admin = 0").fetchall()
+    conn.close()
+    return rows
 
 def update_user_profile(user_id, skills, experience, education, location, preferred_category):
     """Save the job-seeker profile fields used by the recommendation engine."""
@@ -242,3 +332,58 @@ def is_job_saved(user_id, job_id):
     ).fetchone()
     conn.close()
     return row is not None
+
+
+# ----------------------------------------------------------------------------
+# NOTIFICATIONS
+# ----------------------------------------------------------------------------
+def create_notification(user_id, message):
+    """Create a new smart alert for a user."""
+    conn = get_db()
+    conn.execute(
+        "INSERT INTO notifications (user_id, message) VALUES (?, ?)",
+        (user_id, message)
+    )
+    conn.commit()
+    conn.close()
+
+def get_user_notifications(user_id):
+    """Get all notifications for a user."""
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC",
+        (user_id,)
+    ).fetchall()
+    conn.close()
+    return rows
+
+def mark_notifications_read(user_id):
+    """Mark all notifications as read for a user."""
+    conn = get_db()
+    conn.execute(
+        "UPDATE notifications SET is_read = 1 WHERE user_id = ?",
+        (user_id,)
+    )
+    conn.commit()
+    conn.close()
+
+# ----------------------------------------------------------------------------
+# ANALYTICS
+# ----------------------------------------------------------------------------
+def get_jobs_by_category_stats():
+    """Returns the count of jobs per category for Chart.js"""
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT category, COUNT(*) as count FROM jobs GROUP BY category"
+    ).fetchall()
+    conn.close()
+    return {row['category']: row['count'] for row in rows if row['category']}
+
+def get_applications_by_status_stats():
+    """Returns count of applications by status"""
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT status, COUNT(*) as count FROM applications GROUP BY status"
+    ).fetchall()
+    conn.close()
+    return {row['status']: row['count'] for row in rows}
