@@ -1,6 +1,9 @@
 # CareerPilot - Job Recommendation System
 
-CareerPilot is an AI-powered job recommendation platform designed to help candidates find roles that perfectly align with their experience. Built with a unique **Cyber-Gothic Glassmorphism** aesthetic, it combines elegant design with smart machine learning under the hood.
+## 📖 Project Overview
+CareerPilot is a next-generation, AI-powered job recommendation platform designed to bridge the gap between candidate skills and employer requirements. Finding the perfect role can often feel like searching for a needle in a haystack—CareerPilot streamlines this process by leveraging Natural Language Processing (NLP) to parse candidate profiles and match them against live job openings.
+
+Built with a bespoke **Vibrant Purple Glassmorphism** aesthetic, the platform marries high-end, modern visual design with robust machine learning under the hood. Whether you are a candidate tracking your applications or an administrator managing incoming talent, CareerPilot provides a seamless, intuitive, and visually striking experience.
 
 ## 🚀 Features
 
